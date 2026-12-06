@@ -1,0 +1,71 @@
+/* 1. Reset all blurs, filters, transitions, and animations globally */
+*,
+*::before,
+*::after,
+[class*="chrome-player"]::before,
+[class*="chrome-player"]::after,
+[class*="powerswoosh"]::before,
+[class*="powerswoosh"]::after {
+    backdrop-filter: none !important;
+    filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+/* 2. Strip background blob videos */
+amp-ambient-video,
+.editorial-video,
+.video-artwork__container,
+video {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* 3. Isolate container layout without breaking scroll height calculation */
+#scrollable-page,
+.scrollable-page,
+main {
+    contain: layout style !important;
+    will-change: transform !important;
+}
+
+/* 4. Sub-grid card paint containment */
+.shelf-grid__list-item,
+.product-lockup,
+.powerswoosh-container,
+.artwork-container {
+    contain: layout paint !important;
+}
+
+/* 6. RESTORATION FIX: Force player bar artwork and content visibility */
+.player-bar,
+.chrome-player,
+.player-lcd__artwork,
+.artwork-component,
+.artwork-component__contents,
+.artwork-component__image,
+img {
+    opacity: 1 !important;
+    visibility: visible !important;
+    contain: none !important;
+}
+
+/* 7. Disable heavy hover effect style triggers */
+.shelf-grid--onhover .product-lockup:hover,
+.interactive:hover {
+    transform: none !important;
+    filter: none !important;
+}
+
+/* 8. Force player bar and sidebar backgrounds to be fully opaque */
+.mini-player__body,
+.chrome-player,
+.navigation {
+    background: rgb(38, 38, 40) !important;
+    background-color: rgb(38, 38, 40) !important;
+    --glass-material-background: rgb(38, 38, 40) !important;
+}

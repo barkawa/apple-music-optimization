@@ -1,0 +1,151 @@
+/* ==UserStyle==
+@name           Apple Music – lean & battery friendly
+@namespace      local.apple-music-lean
+@version        2.1.0
+@description    Cuts the rendering work of the Apple Music web player: no backdrop blur, no looping or scroll-driven animations, motion artwork replaced by static covers.
+@license        MIT
+@preprocessor   default
+==/UserStyle== */
+
+@-moz-document domain("music.apple.com") {
+
+  /*
+   * 1. Backdrop blur
+   *
+   * About 320 elements use backdrop-filter (sidebar, floating player bar,
+   * the play/more buttons on every artwork, shelf arrows). Each one forces
+   * a separate compositing layer that has to re-blur whatever scrolls
+   * beneath it on every frame. Apple's own stylesheet ships opaque
+   * "increased contrast" (_IC) colors for these surfaces, which follow the
+   * light/dark theme; use those so nothing shows through without the blur.
+   */
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /*
+   * Every other glass surface (Up Next / lyrics panel, search suggestions,
+   * popovers, tooltips, modals, mini player) takes its translucent colour
+   * from these material variables. Point each one at Apple's opaque
+   * increased-contrast twin so nothing scrolls visibly behind them.
+   */
+  :root {
+    --glassMaterialBackground: var(--glassMaterialBackground-default_IC) !important;
+    --systemToolbarTitlebarMaterialSover: var(--systemToolbarTitlebarMaterialSover-default_IC) !important;
+    --systemHeaderMaterialSover: var(--systemHeaderMaterialSover-default_IC) !important;
+    --systemStandardThinMaterialSover: var(--systemStandardThinMaterialSover-default_IC) !important;
+    --systemStandardMediumMaterialSover: var(--systemStandardMediumMaterialSover-default_IC) !important;
+    --systemStandardThickMaterialSover: var(--systemStandardThickMaterialSover-default_IC) !important;
+    --systemStandardUltrathickMaterialSover: var(--systemStandardUltrathickMaterialSover-default_IC) !important;
+    --miniPlayerBackground: var(--miniPlayerBackground-default_IC) !important;
+  }
+
+  /* Sidebar */
+  nav.navigation {
+    background-color: var(--fallbackMaterialBG, #1f1f1ff7) !important;
+  }
+
+  /* Floating player bar: its glass surface is drawn by ::before */
+  .chrome-player::before {
+    background-color: var(--playerBackground-default_IC, #282828) !important;
+  }
+
+  /* Volume popover */
+  .chrome-volume__slider {
+    background-color: var(--playerBackground-default_IC, #282828) !important;
+  }
+
+  /*
+   * Round play / "more" buttons over artwork and shelf scroll arrows.
+   * Their will-change only existed to keep the blur on its own GPU layer,
+   * which is pointless once the blur is gone.
+   */
+  .more-button--platter,
+  .play-svg,
+  .shelf-grid-nav__arrow {
+    background-color: var(--glassMaterialBackground-default_IC, #0e0e0e) !important;
+    will-change: auto !important;
+  }
+
+
+  /*
+   * 2. Motion
+   *
+   * Only motion that keeps costing power is removed. Short fades that run
+   * once per interaction are nearly free, and the app listens for their
+   * transitionend / animationend events (artwork loading, slide-in panels,
+   * sidebar folders), so those stay; they are only made quicker.
+   *
+   * Do NOT put a blanket transition or animation override on `*` here:
+   * a transition-duration on every element makes *all* properties of
+   * *every* element transition, so each change is drawn with stale values
+   * for a frame (artwork flickers, hover feels late, navigation does more
+   * work), and a shortened animation still paints its first keyframe.
+   */
+
+  /* Apple's shared fade (hover controls, artwork fade-in): 0.1s → 1 frame */
+  :root {
+    --global-transition-duration: 1ms !important;
+  }
+
+  /*
+   * Looping animations while music plays: the equalizer bars on the
+   * playing track and the scrolling song title in the player. Without them
+   * the bars are static and long titles are truncated.
+   */
+  .playback-bars__bar,
+  .marquee-line__scroller {
+    animation: none !important;
+  }
+
+  /*
+   * Album / playlist headers blur and fade the cover as it scrolls away
+   * (a scroll-driven animation re-applying a 25px blur on every scrolled
+   * frame). Without it the header simply scrolls.
+   */
+  .artwork-wrapper,
+  .artwork__main {
+    animation: none !important;
+  }
+
+
+  /*
+   * 3. Motion artwork
+   *
+   * Animated covers (<amp-ambient-video>) loop video continuously, several
+   * at once on the home page. The static cover is a sibling underneath, so
+   * hiding the video container reveals it, and a hidden player never
+   * starts playback, so nothing is decoded.
+   *
+   * The app still preloads the video files (~100 requests on the home
+   * page); CSS cannot stop requests. A content blocker rule for
+   * ||mvod.itunes.apple.com^ would.
+   */
+  .video-artwork__container,
+  amp-ambient-video {
+    display: none !important;
+  }
+
+
+  /*
+   * No content-visibility on the shelves: measured on the "Neu" page it
+   * doubled main-thread work while scrolling (every shelf is re-rendered
+   * each time it comes back into view), and on library pages its paint
+   * containment clipped the virtual lists to nothing.
+   */
+
+
+  /*
+   * 4. Cosmetic paint cost
+   *
+   * Soft shadows under the ~160 artworks per page are re-rasterized
+   * whenever a shelf is painted. The covers' edges stay readable without
+   * them on the dark and light backgrounds.
+   */
+  .artwork-component {
+    box-shadow: none !important;
+  }
+}
