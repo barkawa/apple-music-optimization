@@ -1,7 +1,7 @@
 # Apple Music web player optimizations
 
 Makes [music.apple.com](https://music.apple.com) lighter on CPU and battery.
-Tested in Chromium and Firefox.
+Measured in Chromium, used in Firefox.
 
 ## What's here
 
